@@ -29,7 +29,55 @@ public class Examen {
         final int FILAS = mundo.length;
         final int COLUMNAS = mundo[0].length;
 
-        imprimir(mundo, posicionCampesino, posicionGallinas, mosaicos, FILAS, COLUMNAS);
+        Scanner scanner = new Scanner(System.in);
+        boolean estaJugando = true;
+
+        do {
+            imprimir(mundo, posicionCampesino, posicionGallinas, mosaicos, FILAS, COLUMNAS);
+            estaJugando = moverCampesino(scanner, mundo, posicionCampesino, FILAS, COLUMNAS);
+        } while (estaJugando);
+
+        scanner.close();
+    }
+
+    static boolean moverCampesino(Scanner scanner, int[][] mundo, int[] posicionCampesino, int FILAS, int COLUMNAS) {
+        System.out.print("Movimiento (W/A/S/D, Q para salir): ");
+        String tecla = scanner.nextLine();
+
+        int filaAnterior = posicionCampesino[0];
+        int columnaAnterior = posicionCampesino[1];
+
+        if (tecla.equalsIgnoreCase("q")) {
+            return false;
+        }
+        if (tecla.equalsIgnoreCase("w")) {
+            posicionCampesino[0]--;
+        }
+        if (tecla.equalsIgnoreCase("s")) {
+            posicionCampesino[0]++;
+        }
+        if (tecla.equalsIgnoreCase("a")) {
+            posicionCampesino[1]--;
+        }
+        if (tecla.equalsIgnoreCase("d")) {
+            posicionCampesino[1]++;
+        }
+
+        boolean dentroDelMundo = posicionCampesino[0] >= 0 && posicionCampesino[0] < FILAS
+                && posicionCampesino[1] >= 0 && posicionCampesino[1] < COLUMNAS;
+
+        boolean puedePasar = false;
+        if (dentroDelMundo) {
+            int mosaico = mundo[posicionCampesino[0]][posicionCampesino[1]];
+            puedePasar = mosaico == 0 || mosaico == 4;
+        }
+
+        if (!puedePasar) {
+            posicionCampesino[0] = filaAnterior;
+            posicionCampesino[1] = columnaAnterior;
+        }
+
+        return true;
     }
 
     static void imprimir(int[][] mundo, int[] posicionCampesino, int[][] posicionGallinas,
