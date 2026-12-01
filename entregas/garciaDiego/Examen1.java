@@ -50,10 +50,13 @@ public class Examen1 {
     }
 
     static int contarGallinasCapturadas(int[][] posicionGallinas) {
+        final int FILA = 0;
+        final int CAPTURADA = -1;
+
         int capturadas = 0;
 
         for (int gallina = 0; gallina < posicionGallinas.length; gallina++) {
-            if (posicionGallinas[gallina][0] == -1) {
+            if (posicionGallinas[gallina][FILA] == CAPTURADA) {
                 capturadas++;
             }
         }
@@ -74,55 +77,72 @@ public class Examen1 {
     }
 
     static void capturarGallinas(int[] posicionCampesino, int[][] posicionGallinas) {
+        final int FILA = 0;
+        final int COLUMNA = 1;
+        final int CAPTURADA = -1;
+
         for (int gallina = 0; gallina < posicionGallinas.length; gallina++) {
-            if (posicionGallinas[gallina][0] == posicionCampesino[0]
-                    && posicionGallinas[gallina][1] == posicionCampesino[1]) {
-                posicionGallinas[gallina][0] = -1;
-                posicionGallinas[gallina][1] = -1;
+            if (posicionGallinas[gallina][FILA] == posicionCampesino[FILA]
+                    && posicionGallinas[gallina][COLUMNA] == posicionCampesino[COLUMNA]) {
+                posicionGallinas[gallina][FILA] = CAPTURADA;
+                posicionGallinas[gallina][COLUMNA] = CAPTURADA;
             }
         }
     }
 
     static void moverGallinas(int[][] mundo, int[] posicionCampesino, int[][] posicionGallinas,
             int FILAS, int COLUMNAS) {
+        final int FILA = 0;
+        final int COLUMNA = 1;
+
         for (int gallina = 0; gallina < posicionGallinas.length; gallina++) {
-            int filaAnterior = posicionGallinas[gallina][0];
-            int columnaAnterior = posicionGallinas[gallina][1];
+            int filaAnterior = posicionGallinas[gallina][FILA];
+            int columnaAnterior = posicionGallinas[gallina][COLUMNA];
 
-            int direccion = (int) (Math.random() * 5);
+            final int ARRIBA = 0;
+            final int ABAJO = 1;
+            final int IZQUIERDA = 2;
+            final int DERECHA = 3;
+            final int OPCIONES_DE_MOVIMIENTO = 5;
 
-            if (direccion == 0) {
-                posicionGallinas[gallina][0]--;
+            int direccion = (int) (Math.random() * OPCIONES_DE_MOVIMIENTO);
+
+            if (direccion == ARRIBA) {
+                posicionGallinas[gallina][FILA]--;
             }
-            if (direccion == 1) {
-                posicionGallinas[gallina][0]++;
+            if (direccion == ABAJO) {
+                posicionGallinas[gallina][FILA]++;
             }
-            if (direccion == 2) {
-                posicionGallinas[gallina][1]--;
+            if (direccion == IZQUIERDA) {
+                posicionGallinas[gallina][COLUMNA]--;
             }
-            if (direccion == 3) {
-                posicionGallinas[gallina][1]++;
+            if (direccion == DERECHA) {
+                posicionGallinas[gallina][COLUMNA]++;
             }
 
-            int filaNueva = posicionGallinas[gallina][0];
-            int columnaNueva = posicionGallinas[gallina][1];
+            int filaNueva = posicionGallinas[gallina][FILA];
+            int columnaNueva = posicionGallinas[gallina][COLUMNA];
 
             boolean dentroDelMundo = filaNueva >= 0 && filaNueva < FILAS
                     && columnaNueva >= 0 && columnaNueva < COLUMNAS;
 
+            final int VACIO = 0;
+            final int AGUA = 3;
+            final int TOBOGAN = 4;
+
             boolean puedePasar = false;
             if (dentroDelMundo) {
                 int mosaico = mundo[filaNueva][columnaNueva];
-                puedePasar = mosaico == 0 || mosaico == 3 || mosaico == 4;
+                puedePasar = mosaico == VACIO || mosaico == AGUA || mosaico == TOBOGAN;
             }
 
-            if (puedePasar && mundo[filaNueva][columnaNueva] == 4) {
+            if (puedePasar && mundo[filaNueva][columnaNueva] == TOBOGAN) {
                 int filaOrigenTobogan = filaNueva;
                 int columnaOrigenTobogan = columnaNueva;
 
                 for (int fila = 0; fila < FILAS; fila++) {
                     for (int columna = 0; columna < COLUMNAS; columna++) {
-                        if (mundo[fila][columna] == 4
+                        if (mundo[fila][columna] == TOBOGAN
                                 && (fila != filaOrigenTobogan || columna != columnaOrigenTobogan)) {
                             filaNueva = fila;
                             columnaNueva = columna;
@@ -130,24 +150,24 @@ public class Examen1 {
                     }
                 }
 
-                posicionGallinas[gallina][0] = filaNueva;
-                posicionGallinas[gallina][1] = columnaNueva;
+                posicionGallinas[gallina][FILA] = filaNueva;
+                posicionGallinas[gallina][COLUMNA] = columnaNueva;
             }
 
-            if (filaNueva == posicionCampesino[0] && columnaNueva == posicionCampesino[1]) {
+            if (filaNueva == posicionCampesino[FILA] && columnaNueva == posicionCampesino[COLUMNA]) {
                 puedePasar = false;
             }
 
             for (int otraGallina = 0; otraGallina < posicionGallinas.length; otraGallina++) {
-                if (otraGallina != gallina && posicionGallinas[otraGallina][0] == filaNueva
-                        && posicionGallinas[otraGallina][1] == columnaNueva) {
+                if (otraGallina != gallina && posicionGallinas[otraGallina][FILA] == filaNueva
+                        && posicionGallinas[otraGallina][COLUMNA] == columnaNueva) {
                     puedePasar = false;
                 }
             }
 
             if (!puedePasar) {
-                posicionGallinas[gallina][0] = filaAnterior;
-                posicionGallinas[gallina][1] = columnaAnterior;
+                posicionGallinas[gallina][FILA] = filaAnterior;
+                posicionGallinas[gallina][COLUMNA] = columnaAnterior;
             }
         }
     }
@@ -158,55 +178,69 @@ public class Examen1 {
         String tecla = scanner.nextLine();
         turno[0]++;
 
-        int filaAnterior = posicionCampesino[0];
-        int columnaAnterior = posicionCampesino[1];
+        final int FILA = 0;
+        final int COLUMNA = 1;
+
+        int filaAnterior = posicionCampesino[FILA];
+        int columnaAnterior = posicionCampesino[COLUMNA];
 
         if (tecla.equalsIgnoreCase("q")) {
             estaJugando[0] = false;
         }
         if (tecla.equalsIgnoreCase("w")) {
-            posicionCampesino[0]--;
+            posicionCampesino[FILA]--;
         }
         if (tecla.equalsIgnoreCase("s")) {
-            posicionCampesino[0]++;
+            posicionCampesino[FILA]++;
         }
         if (tecla.equalsIgnoreCase("a")) {
-            posicionCampesino[1]--;
+            posicionCampesino[COLUMNA]--;
         }
         if (tecla.equalsIgnoreCase("d")) {
-            posicionCampesino[1]++;
+            posicionCampesino[COLUMNA]++;
         }
 
-        boolean dentroDelMundo = posicionCampesino[0] >= 0 && posicionCampesino[0] < FILAS
-                && posicionCampesino[1] >= 0 && posicionCampesino[1] < COLUMNAS;
+        int filaNueva = posicionCampesino[FILA];
+        int columnaNueva = posicionCampesino[COLUMNA];
+
+        boolean dentroDelMundo = filaNueva >= 0 && filaNueva < FILAS
+                && columnaNueva >= 0 && columnaNueva < COLUMNAS;
+
+        final int VACIO = 0;
+        final int TOBOGAN = 4;
 
         boolean puedePasar = false;
         if (dentroDelMundo) {
-            int mosaico = mundo[posicionCampesino[0]][posicionCampesino[1]];
-            puedePasar = mosaico == 0 || mosaico == 4;
+            int mosaico = mundo[filaNueva][columnaNueva];
+            puedePasar = mosaico == VACIO || mosaico == TOBOGAN;
         }
 
         if (!puedePasar) {
-            posicionCampesino[0] = filaAnterior;
-            posicionCampesino[1] = columnaAnterior;
+            posicionCampesino[FILA] = filaAnterior;
+            posicionCampesino[COLUMNA] = columnaAnterior;
         }
     }
 
     static void imprimir(int[][] mundo, String[] mosaicos, int[] posicionCampesino,
             int[][] posicionGallinas, int[] turno, int FILAS, int COLUMNAS) {
+        final int FILA = 0;
+        final int COLUMNA = 1;
+        final String ASPECTO_GALLINA = " G ";
+        final String ASPECTO_CAMPESINO = "_0_";
+
         limpiarPantalla();
         for (int fila = 0; fila < FILAS; fila++) {
             for (int columna = 0; columna < COLUMNAS; columna++) {
                 String celda = mosaicos[mundo[fila][columna]];
 
                 for (int gallina = 0; gallina < posicionGallinas.length; gallina++) {
-                    if (posicionGallinas[gallina][0] == fila && posicionGallinas[gallina][1] == columna) {
-                        celda = " G ";
+                    if (posicionGallinas[gallina][FILA] == fila && posicionGallinas[gallina][COLUMNA] == columna) {
+                        celda = ASPECTO_GALLINA;
                     }
                 }
 
-                if (posicionCampesino[0] == fila && posicionCampesino[1] == columna) {
-                    celda = "_0_";
+                if (posicionCampesino[FILA] == fila && posicionCampesino[COLUMNA] == columna) {
+                    celda = ASPECTO_CAMPESINO;
                 }
 
                 System.out.print(celda);
