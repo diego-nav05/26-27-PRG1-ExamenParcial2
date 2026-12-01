@@ -30,47 +30,60 @@ public class Examen1 {
         final int COLUMNAS = mundo[0].length;
 
         Scanner scanner = new Scanner(System.in);
-        boolean estaJugando = true;
-        int turno = 0;
-        int gallinasCapturadas = 0;
+        int[] turno = { 0 };
+        boolean[] estaJugando = { true };
 
         do {
-            imprimir(mundo, posicionCampesino, posicionGallinas, mosaicos, FILAS, COLUMNAS, turno,
-                    gallinasCapturadas);
-            estaJugando = moverCampesino(scanner, mundo, posicionCampesino, FILAS, COLUMNAS);
-            gallinasCapturadas += capturarGallinas(posicionCampesino, posicionGallinas);
-            if (gallinasCapturadas == posicionGallinas.length) {
-                estaJugando = false;
-            }
-            moverGallinas(mundo, posicionGallinas, posicionCampesino, FILAS, COLUMNAS);
-            turno++;
-        } while (estaJugando);
+            imprimir(mundo, mosaicos, posicionCampesino, posicionGallinas, turno, FILAS, COLUMNAS);
+            moverCampesino(scanner, mundo, posicionCampesino, turno, estaJugando, FILAS, COLUMNAS);
+            capturarGallinas(posicionCampesino, posicionGallinas);
+            moverGallinas(mundo, posicionCampesino, posicionGallinas, FILAS, COLUMNAS);
+        } while (partidaEnCurso(estaJugando, posicionGallinas));
 
-        if (gallinasCapturadas == posicionGallinas.length) {
-            imprimir(mundo, posicionCampesino, posicionGallinas, mosaicos, FILAS, COLUMNAS, turno,
-                    gallinasCapturadas);
-            System.out.println("¡Has capturado todas las gallinas en " + turno + " turnos!");
-        }
+        mostrarFinal(mundo, mosaicos, posicionCampesino, posicionGallinas, turno, FILAS, COLUMNAS);
 
         scanner.close();
     }
 
-    static int capturarGallinas(int[] posicionCampesino, int[][] posicionGallinas) {
-        int capturadasEsteTurno = 0;
+    static boolean partidaEnCurso(boolean[] estaJugando, int[][] posicionGallinas) {
+        return estaJugando[0] && !hanCapturadoTodas(posicionGallinas);
+    }
 
+    static int contarGallinasCapturadas(int[][] posicionGallinas) {
+        int capturadas = 0;
+
+        for (int gallina = 0; gallina < posicionGallinas.length; gallina++) {
+            if (posicionGallinas[gallina][0] == -1) {
+                capturadas++;
+            }
+        }
+
+        return capturadas;
+    }
+
+    static boolean hanCapturadoTodas(int[][] posicionGallinas) {
+        return contarGallinasCapturadas(posicionGallinas) == posicionGallinas.length;
+    }
+
+    static void mostrarFinal(int[][] mundo, String[] mosaicos, int[] posicionCampesino,
+            int[][] posicionGallinas, int[] turno, int FILAS, int COLUMNAS) {
+        if (hanCapturadoTodas(posicionGallinas)) {
+            imprimir(mundo, mosaicos, posicionCampesino, posicionGallinas, turno, FILAS, COLUMNAS);
+            System.out.println("¡Has capturado todas las gallinas en " + turno[0] + " turnos!");
+        }
+    }
+
+    static void capturarGallinas(int[] posicionCampesino, int[][] posicionGallinas) {
         for (int gallina = 0; gallina < posicionGallinas.length; gallina++) {
             if (posicionGallinas[gallina][0] == posicionCampesino[0]
                     && posicionGallinas[gallina][1] == posicionCampesino[1]) {
                 posicionGallinas[gallina][0] = -1;
                 posicionGallinas[gallina][1] = -1;
-                capturadasEsteTurno++;
             }
         }
-
-        return capturadasEsteTurno;
     }
 
-    static void moverGallinas(int[][] mundo, int[][] posicionGallinas, int[] posicionCampesino,
+    static void moverGallinas(int[][] mundo, int[] posicionCampesino, int[][] posicionGallinas,
             int FILAS, int COLUMNAS) {
         for (int gallina = 0; gallina < posicionGallinas.length; gallina++) {
             int filaAnterior = posicionGallinas[gallina][0];
@@ -103,6 +116,24 @@ public class Examen1 {
                 puedePasar = mosaico == 0 || mosaico == 3 || mosaico == 4;
             }
 
+            if (puedePasar && mundo[filaNueva][columnaNueva] == 4) {
+                int filaOrigenTobogan = filaNueva;
+                int columnaOrigenTobogan = columnaNueva;
+
+                for (int fila = 0; fila < FILAS; fila++) {
+                    for (int columna = 0; columna < COLUMNAS; columna++) {
+                        if (mundo[fila][columna] == 4
+                                && (fila != filaOrigenTobogan || columna != columnaOrigenTobogan)) {
+                            filaNueva = fila;
+                            columnaNueva = columna;
+                        }
+                    }
+                }
+
+                posicionGallinas[gallina][0] = filaNueva;
+                posicionGallinas[gallina][1] = columnaNueva;
+            }
+
             if (filaNueva == posicionCampesino[0] && columnaNueva == posicionCampesino[1]) {
                 puedePasar = false;
             }
@@ -121,15 +152,17 @@ public class Examen1 {
         }
     }
 
-    static boolean moverCampesino(Scanner scanner, int[][] mundo, int[] posicionCampesino, int FILAS, int COLUMNAS) {
+    static void moverCampesino(Scanner scanner, int[][] mundo, int[] posicionCampesino, int[] turno,
+            boolean[] estaJugando, int FILAS, int COLUMNAS) {
         System.out.print("Movimiento (W/A/S/D, Q para salir): ");
         String tecla = scanner.nextLine();
+        turno[0]++;
 
         int filaAnterior = posicionCampesino[0];
         int columnaAnterior = posicionCampesino[1];
 
         if (tecla.equalsIgnoreCase("q")) {
-            return false;
+            estaJugando[0] = false;
         }
         if (tecla.equalsIgnoreCase("w")) {
             posicionCampesino[0]--;
@@ -157,12 +190,10 @@ public class Examen1 {
             posicionCampesino[0] = filaAnterior;
             posicionCampesino[1] = columnaAnterior;
         }
-
-        return true;
     }
 
-    static void imprimir(int[][] mundo, int[] posicionCampesino, int[][] posicionGallinas,
-            String[] mosaicos, int FILAS, int COLUMNAS, int turno, int gallinasCapturadas) {
+    static void imprimir(int[][] mundo, String[] mosaicos, int[] posicionCampesino,
+            int[][] posicionGallinas, int[] turno, int FILAS, int COLUMNAS) {
         limpiarPantalla();
         for (int fila = 0; fila < FILAS; fila++) {
             for (int columna = 0; columna < COLUMNAS; columna++) {
@@ -182,7 +213,8 @@ public class Examen1 {
             }
             System.out.println();
         }
-        System.out.println("Turno " + turno + " | Gallinas capturadas: " + gallinasCapturadas + "/"
+        System.out.println("Turno " + turno[0] + " | Gallinas capturadas: "
+                + contarGallinasCapturadas(posicionGallinas) + "/"
                 + posicionGallinas.length);
     }
 
