@@ -1,6 +1,6 @@
 import java.util.Scanner;
 
-public class Examen {
+public class Examen1 {
     public static void main(String[] args) {
 
         int[][] mundo = {
@@ -35,9 +35,61 @@ public class Examen {
         do {
             imprimir(mundo, posicionCampesino, posicionGallinas, mosaicos, FILAS, COLUMNAS);
             estaJugando = moverCampesino(scanner, mundo, posicionCampesino, FILAS, COLUMNAS);
+            moverGallinas(mundo, posicionGallinas, posicionCampesino, FILAS, COLUMNAS);
         } while (estaJugando);
 
         scanner.close();
+    }
+
+    static void moverGallinas(int[][] mundo, int[][] posicionGallinas, int[] posicionCampesino,
+            int FILAS, int COLUMNAS) {
+        for (int gallina = 0; gallina < posicionGallinas.length; gallina++) {
+            int filaAnterior = posicionGallinas[gallina][0];
+            int columnaAnterior = posicionGallinas[gallina][1];
+
+            int direccion = (int) (Math.random() * 5);
+
+            if (direccion == 0) {
+                posicionGallinas[gallina][0]--;
+            }
+            if (direccion == 1) {
+                posicionGallinas[gallina][0]++;
+            }
+            if (direccion == 2) {
+                posicionGallinas[gallina][1]--;
+            }
+            if (direccion == 3) {
+                posicionGallinas[gallina][1]++;
+            }
+
+            int filaNueva = posicionGallinas[gallina][0];
+            int columnaNueva = posicionGallinas[gallina][1];
+
+            boolean dentroDelMundo = filaNueva >= 0 && filaNueva < FILAS
+                    && columnaNueva >= 0 && columnaNueva < COLUMNAS;
+
+            boolean puedePasar = false;
+            if (dentroDelMundo) {
+                int mosaico = mundo[filaNueva][columnaNueva];
+                puedePasar = mosaico == 0 || mosaico == 4;
+            }
+
+            if (filaNueva == posicionCampesino[0] && columnaNueva == posicionCampesino[1]) {
+                puedePasar = false;
+            }
+
+            for (int otraGallina = 0; otraGallina < posicionGallinas.length; otraGallina++) {
+                if (otraGallina != gallina && posicionGallinas[otraGallina][0] == filaNueva
+                        && posicionGallinas[otraGallina][1] == columnaNueva) {
+                    puedePasar = false;
+                }
+            }
+
+            if (!puedePasar) {
+                posicionGallinas[gallina][0] = filaAnterior;
+                posicionGallinas[gallina][1] = columnaAnterior;
+            }
+        }
     }
 
     static boolean moverCampesino(Scanner scanner, int[][] mundo, int[] posicionCampesino, int FILAS, int COLUMNAS) {
